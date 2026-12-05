@@ -58,6 +58,9 @@ Kasvava syvyys perustuu siihen, että haarautumiskerroin 8e pienenee laudan täy
 - **Nopeammat testit:** kokonaisen pelin pelaava testi korvattiin testillä, joka alkaa valmiista voittotilanteesta. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
 - **Expectimaxin tarkka testi:** ohjaajan palautteen perusteella lisättiin testi, jossa expectimaxin arvo syvyydellä 2 on laskettu käsin koko hakupuusta.
 
+- **Oikeellisuustestit realistisilla laudoilla:** ohjaajan palautteen perusteella lisättiin testit, jotka käyttävät oikeasta pelistä otettuja lautoja. Niissä siirtoja verrataan erilaiseen vertailutoteutukseen, ja expectimaxin arvoa verrataan vertailutoteutukseen laudoilla, joissa on 256–1024-laattoja.
+- **Siisti lopetus:** Ctrl + C ei enää tulosta virheilmoitusta, vaan ohjelma kertoo lopettaneensa.
+
 ## Laajojen kielimallien käyttö
 
 Käytin tekoälyä (Claude) koodin tarkistamiseen, että kaikki on oikein kirjoitettu eikä mitään ylimääräistä löydy.

@@ -4,6 +4,7 @@ Tekoäly, joka pelaa 2048-peliä expectimax-algoritmilla ja käärmeheuristiikal
 
 ## Dokumentaatio
 
+- [Käyttöohje](Dokumentaatio/kayttoohje.md)
 - [Määrittelydokumentti](Dokumentaatio/maarittelydokumentti.md)
 - [Toteutusdokumentti](Dokumentaatio/toteutusdokumentti.md)
 - [Testausdokumentti](Dokumentaatio/testausdokumentti.md)
@@ -12,6 +13,7 @@ Tekoäly, joka pelaa 2048-peliä expectimax-algoritmilla ja käärmeheuristiikal
 - [Viikkoraportti 3](Dokumentaatio/viikkoraportti3.md)
 - [Viikkoraportti 4](Dokumentaatio/viikkoraportti4.md)
 - [Viikkoraportti 5](Dokumentaatio/viikkoraportti5.md)
+- [Viikkoraportti 6](Dokumentaatio/viikkoraportti6.md)
 
 ## Käyttö
 
