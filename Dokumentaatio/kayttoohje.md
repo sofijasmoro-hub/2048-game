@@ -46,12 +46,13 @@ Hakusyvyyden valinta:
 
 | Syvyys | Mitattu pelin kesto | Mitatut tulokset |
 |---|---|---|
-| 1 | 0,1–9 sekuntia | 128–8192, useimmiten 2048–4096 |
-| 2 | 1–2 minuuttia | 4096 ja 8192 |
-| 3 | ei mitattu, selvästi hitaampi | ei mitattu |
+| 1 | 0,1–7 sekuntia | 128–8192, useimmiten 2048–4096 |
+| 2 | 1–2 minuuttia | 4096–8192, useimmiten 4096 |
+| 3 | noin 16 minuuttia | 4096 (vain yksi mitattu peli) |
 
-Tulokset on mitattu kymmenellä pelillä syvyydellä 1 ja kahdella pelillä
-syvyydellä 2. Uudet laatat arvotaan, joten tulokset vaihtelevat pelistä toiseen.
+Tulokset on mitattu kymmenellä pelillä syvyydellä 1, viidellä pelillä syvyydellä 2
+ja yhdellä pelillä syvyydellä 3. Uudet laatat arvotaan, joten tulokset vaihtelevat
+pelistä toiseen. Syvyyttä 3 ei suositella, koska peli kestää pitkään.
 
 ### 2: Pelaa itse
 

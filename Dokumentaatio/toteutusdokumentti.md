@@ -43,8 +43,12 @@ Kasvava syvyys perustuu siihen, että haarautumiskerroin 8e pienenee laudan täy
 
 | Syvyys alussa | Pelejä | Suurin laatta | Aika / peli |
 |---|---|---|---|
-| 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–9 s |
-| 2 | 2 | 8192: 1, 4096: 1 | 80–115 s |
+| 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–7 s |
+| 2 | 5 | 8192: 1, 4096: 4 | 54–105 s |
+| 3 | 1 | 4096: 1 | noin 16 min |
+
+Syvyydellä 3 ajettiin vain yksi peli, koska se kesti noin 16 minuuttia. Yhden pelin
+perusteella ei voi sanoa, pelaako tekoäly syvyydellä 3 paremmin kuin syvyydellä 2.
 
 ## Puutteet ja parannusehdotukset
 
@@ -57,9 +61,8 @@ Kasvava syvyys perustuu siihen, että haarautumiskerroin 8e pienenee laudan täy
 - **Hakusyvyyden tarkistus:** vertaisarvioinnissa huomattiin, että syvyys 0 kaatoi ohjelman `RecursionError`-virheeseen. Nyt käyttöliittymä kysyy syvyyttä uudelleen, jos se on alle 1, ja `best_move` antaa selkeän `ValueError`-virheen, jos sitä kutsutaan syvyydellä 0.
 - **Nopeammat testit:** kokonaisen pelin pelaava testi korvattiin testillä, joka alkaa valmiista voittotilanteesta. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
 - **Expectimaxin tarkka testi:** ohjaajan palautteen perusteella lisättiin testi, jossa expectimaxin arvo syvyydellä 2 on laskettu käsin koko hakupuusta.
-
 - **Oikeellisuustestit realistisilla laudoilla:** ohjaajan palautteen perusteella lisättiin testit, jotka käyttävät oikeasta pelistä otettuja lautoja. Niissä siirtoja verrataan erilaiseen vertailutoteutukseen, ja expectimaxin arvoa verrataan vertailutoteutukseen laudoilla, joissa on 256–1024-laattoja.
-- **Siisti lopetus:** Ctrl + C ei enää tulosta virheilmoitusta, vaan ohjelma kertoo lopettaneensa.
+- **Siisti lopetus:** Ctrl + C tai Ctrl + D ei enää tulosta virheilmoitusta, vaan ohjelma kertoo lopettaneensa.
 
 ## Laajojen kielimallien käyttö
 
@@ -69,4 +72,4 @@ Käytin tekoälyä (Claude) koodin tarkistamiseen, että kaikki on oikein kirjoi
 
 - Wikipedia: Expectiminimax, https://en.wikipedia.org/wiki/Expectiminimax
 - Wikipedia: 2048 (video game), https://en.wikipedia.org/wiki/2048_(video_game)
-- Ohjaajan (Hannun) palaute liittyen käärmeheuristiikka ja kasvava hakusyvyys
+- Ohjaajan (Hannun) palaute käärmeheuristiikasta ja kasvavasta hakusyvyydestä

@@ -100,8 +100,12 @@ Testit voi toistaa käynnistämällä ohjelman komennolla `python3 -m src.main` 
 
 | Syvyys alussa | Pelejä | Suurin laatta | Aika / peli |
 |---|---|---|---|
-| 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–9 s |
-| 2 | 2 | 8192: 1, 4096: 1 | 80–115 s |
+| 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–7 s |
+| 2 | 5 | 8192: 1, 4096: 4 | 54–105 s |
+| 3 | 1 | 4096: 1 | noin 16 min |
+
+Syvyydellä 3 ajettiin vain yksi peli, koska se kesti noin 16 minuuttia. Yhden pelin
+perusteella ei voi sanoa, pelaako tekoäly syvyydellä 3 paremmin kuin syvyydellä 2.
 
 Ennen käärmeheuristiikkaa tekoäly pääsi syvyydellä 1 noin 256-laattaan ja syvyydellä 2 noin 512-laattaan.
 
