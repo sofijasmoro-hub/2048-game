@@ -11,7 +11,7 @@ Testikattavuus:
     python3 -m coverage run -m pytest
     python3 -m coverage report -m
 
-Testejä on 59, ja ne kaikki vievät noin kaksi sekuntia.
+Testejä on 60, ja ne kaikki vievät noin kaksi sekuntia.
 
 Testit on jaettu neljään tiedostoon: `test_game.py` (pelin säännöt), `test_ai.py` (tekoäly pienillä, käsin luettavilla laudoilla), `test_oikeellisuus.py` (oikeellisuus oikean pelin laudoilla) ja `test_main.py` (syötteen käsittely).
 
@@ -111,8 +111,8 @@ Ennen käärmeheuristiikkaa tekoäly pääsi syvyydellä 1 noin 256-laattaan ja 
 Name              Stmts   Miss Branch BrPart  Cover   Missing
 -------------------------------------------------------------
 src/__init__.py       0      0      0      0   100%
-src/ai.py            60      1     30      1    98%   107
+src/ai.py            60      0     30      0   100%
 src/game.py          63      0     22      0   100%
 -------------------------------------------------------------
-TOTAL               123      1     52      1    99%
+TOTAL               123      0     52      0   100%
 ```

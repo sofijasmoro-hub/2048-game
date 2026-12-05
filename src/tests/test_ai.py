@@ -96,6 +96,11 @@ class TestExpectimax(unittest.TestCase):
         board[0][0] = 2
         self.assertEqual(chance_node(board, 0, {}), evaluate(board))
 
+    def test_chance_node_taydella_laudalla(self):
+        # Jos tyhjiä ruutuja ei ole, uutta laattaa ei voi lisätä,
+        # joten lauta arvioidaan sellaisenaan.
+        self.assertEqual(chance_node(STUCK, 1, {}), evaluate(STUCK))
+
     def test_max_node_havitty_peli_on_nolla(self):
         self.assertEqual(max_node(STUCK, 1, {}), 0)
 
