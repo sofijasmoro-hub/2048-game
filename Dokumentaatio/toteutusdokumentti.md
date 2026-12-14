@@ -15,7 +15,8 @@ Ohjelma koostuu kolmesta moduulista:
 Haku on jaettu kahteen funktioon:
 
 - `max_node`: tekoälyn vuoro. Kokeillaan kaikki siirrot, jotka muuttavat lautaa, ja valitaan suurin arvo. Jos siirtoja ei ole, peli on hävitty ja arvo on 0.
-- `chance_node`: satunnaisen laatan vuoro. Jokaiseen tyhjään ruutuun kokeillaan laattaa 2 (todennäköisyys 0,9) ja 4 (todennäköisyys 0,1). Tulokset painotetaan todennäköisyyksillä ja niistä lasketaan keskiarvo.
+- `chance_node`: satunnaisen laatan vuoro. Jokaiseen tyhjään ruutuun kokeillaan laattaa 2 (todennäköisyys 0,9) ja 4 (todennäköisyys 0,1). Tulokset painotetaan todennäköisyyksillä ja niistä lasketaan keskiarvo. Laatta lisätään laudan kopioon, joten alkuperäinen lauta ei muutu.
+- `next_boards`: apufunktio, joka palauttaa kaikki siirrot, jotka muuttavat lautaa. Sitä käyttävät `max_node` ja `best_move`.
 
 Haku päättyy aina tekoälyn siirtoon: kun syvyys on käytetty, lauta arvioidaan heti siirron jälkeen ennen satunnaista laattaa.
 
@@ -29,7 +30,13 @@ Käyttäjä antaa hakusyvyyden, jota käytetään pelin alussa. Kun tyhjiä ruut
 
 ### Hajautustaulu
 
-Sama lauta voi tulla hakupuussa vastaan useaa eri reittiä. Siksi `chance_node` tallentaa lasketut arvot Pythonin dictiin avaimella (lauta tuplena, syvyys). Taulu luodaan uudelleen jokaiselle siirrolle.
+Sama lauta voi tulla hakupuussa vastaan useaa eri reittiä. Siksi sekä `max_node` että `chance_node` tallentavat lasketut arvot Pythonin dictiin. Avaimen muodostaa funktio `cache_key`: lauta tuplena, syvyys ja solmun tyyppi (True = max-solmu, False = chance-solmu). Solmun tyyppi tarvitaan, koska sama lauta samalla syvyydellä tarkoittaa eri asiaa ennen tekoälyn siirtoa ja sen jälkeen. Taulu luodaan uudelleen jokaiselle siirrolle.
+
+Mittauksen mukaan chance-solmun tauluista löytyy valmis arvo noin 42 %:ssa hauista, max-solmun tauluista noin 5 %:ssa. Max-solmun taulu ei siksi nopeuta hakua merkittävästi.
+
+### Heuristiikka parametrina
+
+`max_node`, `chance_node` ja `best_move` saavat heuristiikan parametrina (oletuksena käärmeheuristiikka `evaluate`). Näin testit voivat antaa tilalle yksinkertaisemman funktion, jolla expectimaxin oikean arvon voi laskea käsin.
 
 ## Aika- ja tilavaativuus
 
@@ -44,11 +51,16 @@ Kasvava syvyys perustuu siihen, että haarautumiskerroin 8e pienenee laudan täy
 | Syvyys alussa | Pelejä | Suurin laatta | Aika / peli |
 |---|---|---|---|
 | 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–7 s |
-| 2 | 5 | 8192: 1, 4096: 4 | 54–105 s |
+| 2 | 5 | 8192: 1, 4096: 4 | noin 1–2 min |
 | 3 | 1 | 4096: 1 | noin 16 min |
 
-Syvyydellä 3 ajettiin vain yksi peli, koska se kesti noin 16 minuuttia. Yhden pelin
-perusteella ei voi sanoa, pelaako tekoäly syvyydellä 3 paremmin kuin syvyydellä 2.
+Syvyys 2 pääsi jokaisessa pelissä vähintään 4096-laattaan, kun syvyydellä 1 tulos vaihteli
+paljon (128–8192). Syvempi haku siis tekee pelistä tasaisemman.
+
+Syvyydellä 3 peli kesti noin kymmenen kertaa kauemmin kuin syvyydellä 2, mikä vastaa
+aikavaativuutta O((8e)^d). Sen tulos (4096) oli samaa tasoa kuin syvyydellä 2, joten syvyys 2
+on paras tasapaino nopeuden ja tuloksen välillä. Käärmeheuristiikka paransi tuloksia eniten:
+ennen sitä tekoäly pääsi vain noin 256–512-laattaan.
 
 ## Puutteet ja parannusehdotukset
 
@@ -61,7 +73,8 @@ perusteella ei voi sanoa, pelaako tekoäly syvyydellä 3 paremmin kuin syvyydell
 - **Hakusyvyyden tarkistus:** vertaisarvioinnissa huomattiin, että syvyys 0 kaatoi ohjelman `RecursionError`-virheeseen. Nyt käyttöliittymä kysyy syvyyttä uudelleen, jos se on alle 1, ja `best_move` antaa selkeän `ValueError`-virheen, jos sitä kutsutaan syvyydellä 0.
 - **Nopeammat testit:** kokonaisen pelin pelaava testi korvattiin testillä, joka alkaa valmiista voittotilanteesta. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
 - **Expectimaxin tarkka testi:** ohjaajan palautteen perusteella lisättiin testi, jossa expectimaxin arvo syvyydellä 2 on laskettu käsin koko hakupuusta.
-- **Oikeellisuustestit realistisilla laudoilla:** ohjaajan palautteen perusteella lisättiin testit, jotka käyttävät oikeasta pelistä otettuja lautoja. Niissä siirtoja verrataan erilaiseen vertailutoteutukseen, ja expectimaxin arvoa verrataan vertailutoteutukseen laudoilla, joissa on 256–1024-laattoja.
+- **Testien uudistus:** ohjaajan palautteen perusteella heuristiikka annetaan nyt parametrina, jolloin expectimaxin tarkat arvot voi laskea käsin. Hajautustaulu lisättiin myös max-solmuun. Lisättiin testit, joissa syvempi haku välttää varman häviön, ja testi siitä, että haku käy läpi juuri hakupuun lehdet. Vähemmän hyödylliset testit poistettiin, ja jokaiseen testiin lisättiin selitys.
+- **Selkeämpi koodi:** toistuva siirtojen läpikäynti siirrettiin omaan funktioonsa `next_boards`, `max_node` lyheni, ja `chance_node` käyttää laudan kopiota sen sijaan, että muokkaisi lautaa ja palauttaisi sen.
 - **Siisti lopetus:** Ctrl + C tai Ctrl + D ei enää tulosta virheilmoitusta, vaan ohjelma kertoo lopettaneensa.
 
 ## Laajojen kielimallien käyttö

@@ -11,13 +11,13 @@ Testikattavuus:
     python3 -m coverage run -m pytest
     python3 -m coverage report -m
 
-Testejä on 60, ja ne kaikki vievät noin kaksi sekuntia.
+Testejä on 42, ja ne vievät alle sekunnin. Testit on jaettu kolmeen tiedostoon:
+`test_game.py` (pelin säännöt), `test_ai.py` (tekoäly) ja `test_main.py` (syötteen käsittely).
 
-Testit on jaettu neljään tiedostoon: `test_game.py` (pelin säännöt), `test_ai.py` (tekoäly pienillä, käsin luettavilla laudoilla), `test_oikeellisuus.py` (oikeellisuus oikean pelin laudoilla) ja `test_main.py` (syötteen käsittely).
+Jokaisella testillä on docstring, joka kertoo, mitä testi tarkistaa ja miksi syöte on valittu.
+Testeissä ei käytetä satunnaisuutta, joten ne antavat joka ajolla saman tuloksen.
 
-## Yksikkötestit
-
-### Pelin säännöt (`test_game.py`)
+## Pelin säännöt (`test_game.py`)
 
 Rivin yhdistämistä testataan syötteillä, joissa tyypillisesti tulee virheitä:
 
@@ -28,70 +28,71 @@ Rivin yhdistämistä testataan syötteillä, joissa tyypillisesti tulee virheit�
 - laatta yhdistyy vain kerran: `[4, 4, 8, 0]` -> `[8, 8, 0, 0]` eikä `[16, 0, 0, 0]`
 - erisuuret laatat eivät yhdisty
 
-Lisäksi testataan siirrot kaikkiin neljään suuntaan, että alkuperäinen lauta ei muutu,
-että siirto ilman muutosta tunnistetaan ja että peli päättyy vain, kun mitään ei voi yhdistää.
+Rivitesteissä tarkistetaan vain uusi rivi. Pisteet tarkistetaan koko laudan siirroissa: siirrot
+testataan kaikkiin neljään suuntaan käsin lasketuilla laudoilla ja pisteillä. Lisäksi testataan,
+että alkuperäinen lauta ei muutu, että siirto ilman muutosta tunnistetaan ja että peli päättyy
+vain, kun mitään ei voi yhdistää.
 
-### Tekoäly (`test_ai.py`)
+## Tekoäly (`test_ai.py`)
 
-- **Käärmeheuristiikka:** tyhjä lauta on 0, iso laatta kulmassa on parempi kuin keskellä,
-  käärmeen järjestys on parempi kuin käänteinen, ja käärme kääntyy toisella rivillä oikealta.
-- **Hakusyvyys:** tyhjällä laudalla käytetään perussyvyyttä, ja syvyys kasvaa laudan täyttyessä.
-  Syvyys 0 aiheuttaa selkeän virheen (`ValueError`).
-- **Expectimax, syvyys 1:**
-  - Haku päättyy siirtoon: syvyydellä 0 lauta arvioidaan ilman satunnaista laattaa.
-  - Hävitty peli saa arvon 0.
-  - Odotusarvo tarkistetaan laudalla, jossa on yksi tyhjä ruutu (painotus 0,9 ja 0,1).
-  - Kahden tyhjän ruudun tulokset lasketaan yhteen ja jaetaan kahdella.
-- **Expectimax, tarkka arvo syvyydellä 2 (`TestTarkkaArvo`):**
-  Testiä varten valittiin lauta, jonka koko hakupuu on niin pieni, että sen voi laskea käsin.
-  Puussa on kuitenkin kaikki olennainen: kaksi siirtovaihtoehtoa, satunnaiset laatat 2 ja 4,
-  haarat, joissa peli häviää (arvo 0), ja valinta parhaasta siirrosta. Hakupuu on kirjoitettu
-  testin kommenttiin, ja odotusarvo on 0,9 · 0,1 · LEAF_2 + 0,1 · 0,1 · LEAF_4, missä LEAF_2 ja
-  LEAF_4 ovat parhaiden lehtisolmujen arvot. Lisäksi testataan, että lehtisolmujen laudat ovat
-  oikeat ja että tekoäly valitsee siirron, joka ei johda varmaan häviöön.
-- **Vertailutoteutus:** optimoidun haun tulosta verrataan yksinkertaiseen toteutukseen, joka
-  laskee saman asian suoraan määritelmän mukaan ilman välimuistia. Vertailu tehdään kymmenellä
-  satunnaisella laudalla syvyyksillä 1 ja 2.
-- **Hajautustaulu:** taulu täyttyy haun aikana, ja jo tallennettu arvo palautetaan laskematta uudelleen.
-- **Paras siirto:** kun peli on ohi, siirtoa ei palauteta, ja iso laatta siirretään kulmaan.
-- **Voittotilanne:** kun laudalla on kaksi 1024-laattaa, tekoäly yhdistää ne 2048-laataksi kulmaan.
-  Tämä korvasi aiemman testin, joka pelasi kokonaisen pelin ja oli hidas.
+### Heuristiikka annetaan parametrina
 
-### Oikeellisuus realistisilla syötteillä (`test_oikeellisuus.py`)
+Expectimaxin funktiot (`max_node`, `chance_node` ja `best_move`) saavat heuristiikan
+parametrina. Ohjelma käyttää käärmeheuristiikkaa, mutta testit antavat tilalle funktion, joka
+palauttaa jokaiselle laudalle saman luvun `ALIVE` = 10^12. Hävitty peli saa arvon 0.
 
-Muut tekoälyn testit käyttävät pieniä lautoja, joissa on lähinnä 2- ja 4-laattoja. Nämä testit
-käyttävät oikeasta pelistä otettuja lautoja, joissa on suuria laattoja (256–1024).
+Silloin expectimaxin arvo on `ALIVE` kerrottuna todennäköisyydellä, että peli jatkuu vielä
+d siirtoa, kun tekoäly pelaa parhaalla tavalla. Tämän todennäköisyyden voi laskea käsin pelin
+säännöistä, joten haun rakenne voidaan tarkistaa erillään heuristiikasta. Suuri luku pitää
+tulokset tarkkoina kokonaislukuina, joten niitä verrataan `assertEqual`-metodilla eikä
+likiarvona.
 
-- **Pelin invariantit:** tekoäly pelaa 400 siirtoa, ja jokaisen siirron kohdalla tarkistetaan,
-  että siirto on laillinen, että siirto ei muuta laattojen summaa (yhdistäminen säilyttää summan)
-  ja että uusi laatta on 2 tai 4 ja laattoja tulee täsmälleen yksi lisää. Jos tekoäly ei palauta
-  siirtoa, peli on oikeasti ohi.
-- **Siirron vertailutoteutus:** jokaisella näistä 400 laudasta kaikkien neljän suunnan tulos ja
-  pisteet verrataan toiseen, täysin erilaiseen siirron toteutukseen (`reference_move`). Se siirtää
-  laattoja ruutu kerrallaan ja pitää kirjaa jo yhdistetyistä ruuduista, eikä se käytä `game.py`:n
-  funktioita. Vertailutoteutukselle on myös omat käsin lasketut testinsä.
-- **Lailliset siirrot:** 300 laudalla oikeasta pelistä tarkistetaan, että tekoälyn siirto on
-  aina mahdollisten siirtojen joukossa. Siirtoa ei palauteta vain, kun peli on ohi.
-- **Realistiset laudat:** oikean pelin loppupuolelta valitaan kuusi lautaa, joissa on 4–8 tyhjää
-  ruutua. Niillä optimoidun haun arvoa verrataan vertailutoteutukseen syvyydellä 3 (siirto + kaksi
-  siirtoa eteenpäin), ja tarkistetaan, että tekoäly valitsee saman siirron kuin vertailutoteutus.
-- **Satunnaisuus:** 10 000 arvonnasta 4-laattoja on 8–12 %, ja uusi laatta voi tulla kaikkiin 16 ruutuun.
-- **Hakusyvyyden rajat:** syvyys vaihtuu täsmälleen rajoilla 6 ja 3 tyhjää ruutua (16, 6, 5, 3, 2 ja 1 tyhjää).
+### Testit
+
+- **Käärmeheuristiikka:** kolme ruutua (käärmeen alku, käännös toisella rivillä ja loppu)
+  tarkistetaan tarkalla arvolla, esimerkiksi 2048 vasemmassa yläkulmassa = 2048 · 4^15.
+- **Hakusyvyys:** syvyys vaihtuu täsmälleen rajoilla 6 ja 3 tyhjää ruutua.
+- **Hajautustaulu:** avain erottaa max- ja chance-solmun, ja molemmat solmut käyttävät jo
+  tallennettua arvoa laskematta uudelleen.
+- **Expectimax, käsin lasketut arvot:**
+  - syvyydellä 0 lauta arvioidaan heti siirron jälkeen (haku päättyy siirtoon)
+  - hävitty peli = 0
+  - yksi tyhjä ruutu, jossa laatta 2 (0,9) lopettaa pelin ja laatta 4 (0,1) ei: 0,1 · `ALIVE`
+  - kaksi tyhjää ruutua: tuloksista lasketaan keskiarvo eikä summaa
+  - pieni hakupuu syvyydellä 2: 0,81 · `ALIVE`. Tekoälyn täytyy valita kahdesta siirrosta
+    parempi, ja laatta 4 johtaa heti häviöön. Hakupuu on kirjoitettu testin kommenttiin.
+- **Haku käy läpi juuri oikeat solmut:** samassa puussa tarkistetaan, että heuristiikkaa
+  kutsutaan täsmälleen neljälle lehdelle eikä hävityille haaroille tai siirroille, jotka eivät
+  muuta lautaa, ja että haku ei muuta alkuperäistä lautaa.
+- **Syvyys näkee ansan:** kurssimateriaalin esimerkki "löytääkö shakkibotti matin
+  laskentasyvyydellään". Kahdella realistisella laudalla (128- ja 256-laattoja) matalampi haku
+  valitsee siirron, jonka jälkeen peli loppuu varmasti, ja syvempi haku valitsee toisen siirron.
+  Syvyys 1 ei näe häviötä yhden siirron päässä, mutta syvyys 2 näkee. Syvyys 2 ei näe häviötä
+  kahden siirron päässä, mutta syvyys 3 näkee. Varma häviö tarkistetaan pelin säännöistä eikä
+  tekoälyn koodista.
+- **Paras siirto:** kun peli on ohi, siirtoa ei palauteta, iso laatta siirretään kulmaan, ja
+  syvyys 0 hylätään.
 
 ### Testien luotettavuuden tarkistus
 
-Testien toimivuus tarkistettiin muuttamalla koodia tarkoituksella väärin. Testit epäonnistuivat,
-kun todennäköisyydet 0,9 ja 0,1 vaihdettiin keskenään, kun hävitylle pelille annettiin
-heuristiikan arvo nollan sijaan, kun keskiarvon jakolasku poistettiin ja kun rivin yhdistämistä
-muutettiin niin, että juuri yhdistetty laatta saattoi yhdistyä uudelleen.
+Testien toimivuus tarkistettiin muuttamalla tekoälyn koodia tarkoituksella väärin. Testit
+epäonnistuivat jokaisessa näistä tapauksista:
 
-### Käyttöliittymä (`test_main.py`)
+- todennäköisyydet 0,9 ja 0,1 vaihdettiin keskenään
+- hävitty peli sai heuristiikan arvon nollan sijaan
+- keskiarvon jakolasku poistettiin
+- max-solmu valitsi pienimmän arvon suurimman sijaan
+- myös lautaa muuttamattomat siirrot otettiin mukaan
+- haku päättyi satunnaiseen laattaan siirron sijaan
+- hajautustaulun avain ei erottanut max- ja chance-solmua
+- chance-solmu muutti alkuperäistä lautaa
+
+## Käyttöliittymä (`test_main.py`)
 
 Käyttöliittymästä testataan syötteen käsittely: kelvollinen luku hyväksytään, tyhjä syöte
 palauttaa oletusarvon, ja virheellistä syötettä (0, negatiivinen luku, teksti) kysytään uudelleen.
-Syöte annetaan testeissä `unittest.mock`-kirjaston avulla.
-
-Muuten käyttöliittymä (`main.py`) on testattu käsin, eikä sitä lasketa mukaan testikattavuuteen.
+Syöte annetaan testeissä `unittest.mock`-kirjaston avulla. Muuten käyttöliittymä (`main.py`) on
+testattu käsin, eikä sitä lasketa mukaan testikattavuuteen.
 
 ## Empiirinen testaus
 
@@ -101,13 +102,24 @@ Testit voi toistaa käynnistämällä ohjelman komennolla `python3 -m src.main` 
 | Syvyys alussa | Pelejä | Suurin laatta | Aika / peli |
 |---|---|---|---|
 | 1 | 10 | 8192: 1, 4096: 3, 2048: 3, 512: 2, 128: 1 | 0,1–7 s |
-| 2 | 5 | 8192: 1, 4096: 4 | 54–105 s |
+| 2 | 5 | 8192: 1, 4096: 4 | noin 1–2 min |
 | 3 | 1 | 4096: 1 | noin 16 min |
 
-Syvyydellä 3 ajettiin vain yksi peli, koska se kesti noin 16 minuuttia. Yhden pelin
-perusteella ei voi sanoa, pelaako tekoäly syvyydellä 3 paremmin kuin syvyydellä 2.
+### Tulosten tulkinta
 
-Ennen käärmeheuristiikkaa tekoäly pääsi syvyydellä 1 noin 256-laattaan ja syvyydellä 2 noin 512-laattaan.
+Syvyys 2 pääsi jokaisessa viidessä pelissä vähintään 4096-laattaan, kun taas syvyydellä 1 tulos
+vaihteli paljon (128–8192). Syvempi haku tekee tekoälystä siis selvästi tasaisemman, koska se
+huomaa vaaralliset tilanteet useammin ennen kuin lauta täyttyy.
+
+Syvyydellä 3 yksi peli kesti noin 16 minuuttia, eli noin kymmenen kertaa kauemmin kuin
+syvyydellä 2. Tämä vastaa aikavaativuutta O((8e)^d): jokainen lisätaso kertoo laskettavien
+tilanteiden määrän. Siksi syvyydellä 3 ajettiin vain yksi peli. Sen tulos (4096) on samaa
+tasoa kuin syvyydellä 2, joten syvyys 2 on käytännössä paras tasapaino nopeuden ja tuloksen
+välillä.
+
+Käärmeheuristiikka oli tekoälyn suurin yksittäinen parannus. Ennen sitä tekoäly pääsi
+syvyydellä 1 noin 256-laattaan ja syvyydellä 2 noin 512-laattaan. Käärmeheuristiikalla samat
+syvyydet pääsevät tavallisesti 2048–4096-laattaan, eli tulos parani noin kahdeksankertaiseksi.
 
 ## Testikattavuus
 
@@ -115,8 +127,8 @@ Ennen käärmeheuristiikkaa tekoäly pääsi syvyydellä 1 noin 256-laattaan ja 
 Name              Stmts   Miss Branch BrPart  Cover   Missing
 -------------------------------------------------------------
 src/__init__.py       0      0      0      0   100%
-src/ai.py            60      0     30      0   100%
+src/ai.py            54      0     26      0   100%
 src/game.py          63      0     22      0   100%
 -------------------------------------------------------------
-TOTAL               123      0     52      0   100%
+TOTAL               117      0     48      0   100%
 ```
