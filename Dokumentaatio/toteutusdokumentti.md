@@ -71,7 +71,7 @@ ennen sitä tekoäly pääsi vain noin 256–512-laattaan.
 ## Palautteen perusteella tehdyt muutokset
 
 - **Hakusyvyyden tarkistus:** vertaisarvioinnissa huomattiin, että syvyys 0 kaatoi ohjelman `RecursionError`-virheeseen. Nyt käyttöliittymä kysyy syvyyttä uudelleen, jos se on alle 1, ja `best_move` antaa selkeän `ValueError`-virheen, jos sitä kutsutaan syvyydellä 0.
-- **Nopeammat testit:** kokonaisen pelin pelaava testi korvattiin testillä, joka alkaa valmiista voittotilanteesta. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
+- **Nopeammat testit:** kokonaisen pelin pelaava testi poistettiin. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
 - **Expectimaxin tarkka testi:** ohjaajan palautteen perusteella lisättiin testi, jossa expectimaxin arvo syvyydellä 2 on laskettu käsin koko hakupuusta.
 - **Testien uudistus:** ohjaajan palautteen perusteella heuristiikka annetaan nyt parametrina, jolloin expectimaxin tarkat arvot voi laskea käsin. Hajautustaulu lisättiin myös max-solmuun. Lisättiin testit, joissa syvempi haku välttää varman häviön, ja testi siitä, että haku käy läpi juuri hakupuun lehdet. Vähemmän hyödylliset testit poistettiin, ja jokaiseen testiin lisättiin selitys.
 - **Selkeämpi koodi:** toistuva siirtojen läpikäynti siirrettiin omaan funktioonsa `next_boards`, `max_node` lyheni, ja `chance_node` käyttää laudan kopiota sen sijaan, että muokkaisi lautaa ja palauttaisi sen.

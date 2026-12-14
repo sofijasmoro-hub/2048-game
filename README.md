@@ -84,7 +84,7 @@ Koodin laatu:
         game.py        pelin säännöt
         ai.py          tekoäly: expectimax ja käärmeheuristiikka
         main.py        tekstikäyttöliittymä
-        tests/         yksikkö- ja oikeellisuustestit
+        tests/         testit
     Dokumentaatio/     dokumentit ja viikkoraportit
 
 ## Ongelmatilanteet

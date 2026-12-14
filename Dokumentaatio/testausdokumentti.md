@@ -28,8 +28,8 @@ Rivin yhdistämistä testataan syötteillä, joissa tyypillisesti tulee virheit�
 - laatta yhdistyy vain kerran: `[4, 4, 8, 0]` -> `[8, 8, 0, 0]` eikä `[16, 0, 0, 0]`
 - erisuuret laatat eivät yhdisty
 
-Rivitesteissä tarkistetaan vain uusi rivi. Pisteet tarkistetaan koko laudan siirroissa: siirrot
-testataan kaikkiin neljään suuntaan käsin lasketuilla laudoilla ja pisteillä. Lisäksi testataan,
+Rivitesteissä tarkistetaan vain uusi rivi. Koko laudan siirrot testataan kaikkiin neljään
+suuntaan käsin lasketuilla laudoilla, ja pisteet tarkistetaan siirroissa vasemmalle ja ylös. Lisäksi testataan,
 että alkuperäinen lauta ei muutu, että siirto ilman muutosta tunnistetaan ja että peli päättyy
 vain, kun mitään ei voi yhdistää.
 
