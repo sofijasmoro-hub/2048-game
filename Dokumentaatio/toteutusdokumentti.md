@@ -74,6 +74,7 @@ ennen sitä tekoäly pääsi vain noin 256–512-laattaan.
 - **Nopeammat testit:** kokonaisen pelin pelaava testi poistettiin. Testien ajo nopeutui noin 3 sekunnista alle sekuntiin.
 - **Expectimaxin tarkka testi:** ohjaajan palautteen perusteella lisättiin testi, jossa expectimaxin arvo syvyydellä 2 on laskettu käsin koko hakupuusta.
 - **Testien uudistus:** ohjaajan palautteen perusteella heuristiikka annetaan nyt parametrina, jolloin expectimaxin tarkat arvot voi laskea käsin. Hajautustaulu lisättiin myös max-solmuun. Lisättiin testit, joissa syvempi haku välttää varman häviön, ja testi siitä, että haku käy läpi juuri hakupuun lehdet. Vähemmän hyödylliset testit poistettiin, ja jokaiseen testiin lisättiin selitys.
+- **Kahden siirron voitto:** ohjaajan palautteen perusteella lisättiin testi, jossa syvyys 2 löytää siirron, jonka jälkeen 2048-laatta syntyy varmasti seuraavalla siirrolla, mutta syvyys 1 ei löydä sitä.
 - **Selkeämpi koodi:** toistuva siirtojen läpikäynti siirrettiin omaan funktioonsa `next_boards`, `max_node` lyheni, ja `chance_node` käyttää laudan kopiota sen sijaan, että muokkaisi lautaa ja palauttaisi sen.
 - **Siisti lopetus:** Ctrl + C tai Ctrl + D ei enää tulosta virheilmoitusta, vaan ohjelma kertoo lopettaneensa.
 

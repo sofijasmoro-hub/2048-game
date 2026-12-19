@@ -13,7 +13,7 @@ import unittest
 
 from src.ai import (best_move, cache_key, chance_node, evaluate, max_node,
                     search_depth)
-from src.game import empty_cells, move, possible_moves
+from src.game import empty_cells, max_tile, move, possible_moves
 
 # Testiheuristiikan arvo: biljoona. Suuri luku pitää todennäköisyyksillä
 # kerrotut tulokset kokonaislukuina (esim. 0,81 * ALIVE = 810 000 000 000).
@@ -57,6 +57,28 @@ def survives(board, moves):
                 return True
     return False
 
+
+
+def win(board):
+    """Testiheuristiikka: vain lauta, jossa on 2048-laatta, on arvokas (voitto)."""
+    return ALIVE if max_tile(board) >= 2048 else 0
+
+
+def wins_next_move(board):
+    """Pelin säännöistä: syntyykö 2048 seuraavalla siirrolla, tuli uusi laatta mihin tahansa.
+
+    `board` on lauta tekoälyn siirron jälkeen. Tämä ei käytä tekoälyn koodia.
+    """
+    for r, c in empty_cells(board):
+        for tile in (2, 4):
+            spawned = copy(board)
+            spawned[r][c] = tile
+            # Jos edes yhdellä uudella laatalla voittavaa siirtoa ei ole,
+            # voitto ei ole varma.
+            if not any(max_tile(move(spawned, d)[0]) >= 2048
+                       for d in possible_moves(spawned)):
+                return False
+    return True
 
 class TestHeuristic(unittest.TestCase):
     """Käärmeheuristiikka: laatan arvo kerrotaan ruudun painolla 4^n.
@@ -219,6 +241,41 @@ class TestSyvyysNakeeAnsan(unittest.TestCase):
         self.assertEqual(best_move(board, 3, adaptive=False), "right")
         self.assertTrue(survives(move(board, "right")[0], 2))
 
+
+
+class TestSyvyysLoytaaVoiton(unittest.TestCase):
+    """Syvempi haku löytää kahden siirron "voiton" eli 2048-laatan.
+
+    Vastaa kurssin esimerkkiä "löytääkö shakkibotti matin kahdessa siirrossa".
+    Heuristiikka `win` antaa arvon vain laudalle, jossa on 2048-laatta, joten
+    tekoäly löytää voiton vain, jos haku ulottuu tarpeeksi syvälle.
+    """
+
+    #   1024  512  512    .
+    #      8   16   32    .
+    #     16   32    8    4
+    #      8   16   32    8
+    #
+    # Yhdellä siirrolla 2048 ei synny. Siirto left tekee kaksi 1024-laattaa
+    # vierekkäin, ja toinen siirto yhdistää ne, tuli uusi laatta mihin tahansa.
+    # Siirto up rikkoo tilanteen, eikä sen jälkeen voi voittaa.
+    BOARD = [[1024, 512, 512, 0], [8, 16, 32, 0], [16, 32, 8, 4], [8, 16, 32, 8]]
+
+    def test_syvyys_2_loytaa_voiton_kahdessa_siirrossa(self):
+        """Syvyys 1 ei näe voittoa, mutta syvyys 2 valitsee siirron, joka voittaa varmasti."""
+        board = copy(self.BOARD)
+        # Yksikään siirto ei tee 2048-laattaa heti.
+        for direction in possible_moves(board):
+            self.assertLess(max_tile(move(board, direction)[0]), 2048)
+        # Syvyys 1 ei näe voittoa: kaikki siirrot ovat yhtä hyviä (0), joten
+        # tekoäly valitsee ensimmäisen eli up, jonka jälkeen voitto ei onnistu.
+        self.assertEqual(best_move(board, 1, adaptive=False, heuristic=win), "up")
+        self.assertFalse(wins_next_move(move(board, "up")[0]))
+        # Syvyys 2 näkee voiton ja valitsee siirron left.
+        self.assertEqual(best_move(board, 2, adaptive=False, heuristic=win), "left")
+        self.assertTrue(wins_next_move(move(board, "left")[0]))
+        # Voitto on varma, joten arvo on täsmälleen ALIVE (todennäköisyys 1).
+        self.assertEqual(chance_node(move(board, "left")[0], 1, {}, win), ALIVE)
 
 class TestBestMove(unittest.TestCase):
     """Parhaan siirron valinta ja virheelliset syötteet."""

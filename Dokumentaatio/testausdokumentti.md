@@ -11,7 +11,7 @@ Testikattavuus:
     python3 -m coverage run -m pytest
     python3 -m coverage report -m
 
-Testejä on 42, ja ne vievät alle sekunnin. Testit on jaettu kolmeen tiedostoon:
+Testejä on 43, ja ne vievät alle sekunnin. Testit on jaettu kolmeen tiedostoon:
 `test_game.py` (pelin säännöt), `test_ai.py` (tekoäly) ja `test_main.py` (syötteen käsittely).
 
 Jokaisella testillä on docstring, joka kertoo, mitä testi tarkistaa ja miksi syöte on valittu.
@@ -70,6 +70,11 @@ likiarvona.
   Syvyys 1 ei näe häviötä yhden siirron päässä, mutta syvyys 2 näkee. Syvyys 2 ei näe häviötä
   kahden siirron päässä, mutta syvyys 3 näkee. Varma häviö tarkistetaan pelin säännöistä eikä
   tekoälyn koodista.
+- **Syvyys löytää voiton:** kurssimateriaalin esimerkki "matti kahdessa siirrossa". Laudalla
+  2048-laatan voi tehdä kahdella siirrolla mutta ei yhdellä. Testissä heuristiikka antaa arvon
+  vain laudalle, jossa on 2048. Syvyys 1 ei näe voittoa, mutta syvyys 2 valitsee siirron, jonka
+  jälkeen 2048 syntyy varmasti, tuli uusi laatta mihin tahansa. Varma voitto tarkistetaan pelin
+  säännöistä, ja expectimaxin arvo on täsmälleen `ALIVE` eli todennäköisyys 1.
 - **Paras siirto:** kun peli on ohi, siirtoa ei palauteta, iso laatta siirretään kulmaan, ja
   syvyys 0 hylätään.
 
