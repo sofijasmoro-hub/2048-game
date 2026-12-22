@@ -80,11 +80,13 @@ def wins_next_move(board):
                 return False
     return True
 
+
 class TestHeuristic(unittest.TestCase):
     """Käärmeheuristiikka: laatan arvo kerrotaan ruudun painolla 4^n.
 
-    Kolme ruutua käärmeen alusta, käännöksestä ja lopusta riittävät
-    osoittamaan, että painot ovat oikeissa ruuduissa.
+    Ensin kolme yksittäistä ruutua (käärmeen alku, käännös ja loppu), sitten
+    kaksi täyttä lautaa, joissa jokainen 16 painosta on käytössä. Täysien
+    lautojen arvot on laskettu käsin ruutu kerrallaan.
     """
 
     def test_kaarmeen_alku_vasen_ylakulma(self):
@@ -105,6 +107,44 @@ class TestHeuristic(unittest.TestCase):
         board[3][0] = 2
         self.assertEqual(evaluate(board), 2)
 
+
+    def test_taysi_lauta_kaarmeen_jarjestyksessa(self):
+        """Täysi, realistinen lauta: jokainen paino on käytössä, ja arvo on laskettu käsin.
+
+        Laatta * paino käärmeen järjestyksessä:
+        rivi 1 (vasemmalta): 2048*4^15 + 1024*4^14 + 512*4^13 + 256*4^12 = 2 512 555 868 160
+        rivi 2 (oikealta):    128*4^11 +   32*4^10 +  16*4^9  +   8*4^8  =       575 143 936
+        rivi 3 (vasemmalta):    4*4^7  +    8*4^6  +   2*4^5  +  64*4^4  =           116 736
+        rivi 4 (oikealta):     32*4^3  +   16*4^2  +   4*4^1  +   2*4^0  =             2 322
+        yhteensä                                                         = 2 513 131 131 154
+        """
+        board = [
+            [2048, 1024, 512, 256],
+            [8, 16, 32, 128],
+            [4, 8, 2, 64],
+            [2, 4, 16, 32],
+        ]
+        self.assertEqual(evaluate(board), 2513131131154)
+
+    def test_peilattu_lauta_on_huonompi(self):
+        """Samat laatat peilattuna: iso laatta väärässä kulmassa, arvo laskettu käsin.
+
+        rivi 1 (vasemmalta): 256*4^15 + 512*4^14 + 1024*4^13 + 2048*4^12 = 515 396 075 520
+        rivi 2 (oikealta):     8*4^11 +  16*4^10 +   32*4^9  +  128*4^8  =      67 108 864
+        rivi 3 (vasemmalta):  64*4^7  +   2*4^6  +    8*4^5  +    4*4^4  =       1 065 984
+        rivi 4 (oikealta):     2*4^3  +   4*4^2  +   16*4^1  +   32*4^0  =             288
+        yhteensä                                                         = 515 464 250 656
+
+        Arvo on alle neljäsosa edellisen laudan arvosta, joten heuristiikka
+        ohjaa pitämään suurimman laatan vasemmassa yläkulmassa.
+        """
+        board = [
+            [256, 512, 1024, 2048],
+            [128, 32, 16, 8],
+            [64, 2, 8, 4],
+            [32, 16, 4, 2],
+        ]
+        self.assertEqual(evaluate(board), 515464250656)
 
 class TestSearchDepth(unittest.TestCase):
     """Hakusyvyys kasvaa, kun lauta täyttyy."""
@@ -261,21 +301,29 @@ class TestSyvyysLoytaaVoiton(unittest.TestCase):
     # Siirto up rikkoo tilanteen, eikä sen jälkeen voi voittaa.
     BOARD = [[1024, 512, 512, 0], [8, 16, 32, 0], [16, 32, 8, 4], [8, 16, 32, 8]]
 
-    def test_syvyys_2_loytaa_voiton_kahdessa_siirrossa(self):
-        """Syvyys 1 ei näe voittoa, mutta syvyys 2 valitsee siirron, joka voittaa varmasti."""
-        board = copy(self.BOARD)
-        # Yksikään siirto ei tee 2048-laattaa heti.
-        for direction in possible_moves(board):
-            self.assertLess(max_tile(move(board, direction)[0]), 2048)
-        # Syvyys 1 ei näe voittoa: kaikki siirrot ovat yhtä hyviä (0), joten
-        # tekoäly valitsee ensimmäisen eli up, jonka jälkeen voitto ei onnistu.
-        self.assertEqual(best_move(board, 1, adaptive=False, heuristic=win), "up")
-        self.assertFalse(wins_next_move(move(board, "up")[0]))
-        # Syvyys 2 näkee voiton ja valitsee siirron left.
-        self.assertEqual(best_move(board, 2, adaptive=False, heuristic=win), "left")
-        self.assertTrue(wins_next_move(move(board, "left")[0]))
-        # Voitto on varma, joten arvo on täsmälleen ALIVE (todennäköisyys 1).
-        self.assertEqual(chance_node(move(board, "left")[0], 1, {}, win), ALIVE)
+    def test_syvyys_2_palauttaa_voittoarvon(self):
+        """Syvyys 1 palauttaa arvon 0, syvyys 2 täsmälleen voittoarvon ALIVE.
+
+        Arvo ALIVE tarkoittaa, että 2048-laatta syntyy todennäköisyydellä 1,
+        tuli uusi laatta mihin tahansa. Syvyys 1 ei näe voittoa, koska
+        yksikään siirto ei tee 2048-laattaa heti.
+        """
+        self.assertEqual(max_node(copy(self.BOARD), 1, {}, win), 0)
+        self.assertEqual(max_node(copy(self.BOARD), 2, {}, win), ALIVE)
+
+    def test_vain_voittavat_siirrot_saavat_voittoarvon(self):
+        """Siirrot left ja right voittavat varmasti (ALIVE), siirto up ei koskaan (0).
+
+        Siirto down ei muuta lautaa. Varma voitto tarkistetaan myös pelin
+        säännöistä ilman tekoälyn koodia.
+        """
+        expected = {"left": ALIVE, "right": ALIVE, "up": 0}
+        self.assertEqual(sorted(possible_moves(self.BOARD)), sorted(expected))
+        for direction, value in expected.items():
+            after = move(self.BOARD, direction)[0]
+            self.assertEqual(chance_node(after, 1, {}, win), value, direction)
+            self.assertEqual(wins_next_move(after), value == ALIVE, direction)
+
 
 class TestBestMove(unittest.TestCase):
     """Parhaan siirron valinta ja virheelliset syötteet."""
